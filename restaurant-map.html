@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍜 Best Restaurants Near University | For Foreigners in Uijeongbu</title>
+  <meta name="description" content="A curated guide to the best foreigner-friendly restaurants around Uijeongbu university area in Korea. Interactive map with tips, menus & directions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap');
+
+    :root {
+      --bg:        #0f0a04;
+      --bg2:       #1a1005;
+      --surface:   #1e1508;
+      --surface2:  #2a1f0e;
+      --border:    rgba(244,166,34,0.12);
+      --gold:      #f4a622;
+      --gold2:     #ffd166;
+      --terra:     #c1440e;
+      --teal:      #0fa38c;
+      --text:      #f5ead8;
+      --muted:     #a08060;
+      --card-bg:   rgba(30,21,8,0.97);
+      --glow-gold: rgba(244,166,34,0.25);
+      --glow-terra:rgba(193,68,14,0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── HEADER ──────────────────────────────────────── */
+    header {
+      position: relative;
+      padding: 56px 40px 44px;
+      text-align: center;
+      background: linear-gradient(160deg, #1f1005 0%, #0f0a04 60%, #0a0e12 100%);
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 700px 260px at 50% -40px, rgba(244,166,34,0.18) 0%, transparent 70%),
+        repeating-linear-gradient(60deg, transparent, transparent 40px, rgba(244,166,34,0.025) 40px, rgba(244,166,34,0.025) 41px),
+        repeating-linear-gradient(-60deg, transparent, transparent 40px, rgba(244,166,34,0.025) 40px, rgba(244,166,34,0.025) 41px);
+      pointer-events: none;
+    }
+
+    header::after {
+      content: '✦';
+      position: absolute;
+      bottom: -8px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5rem;
+      color: var(--gold);
+      opacity: 0.5;
+    }
+
+    .lang-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(244,166,34,0.1);
+      border: 1px solid rgba(244,166,34,0.35);
+      color: var(--gold);
+      padding: 5px 18px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.08;
+      margin-bottom: 14px;
+      animation: fadeUp 0.6s 0.1s ease both;
+      background: linear-gradient(135deg, #f5ead8 20%, var(--gold) 60%, #c1440e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--terra) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 28px;
+      animation: fadeUp 0.6s 0.2s ease both;
+      line-height: 1.65;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(244,166,34,0.06);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 4px;
+      gap: 3px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .lang-toggle button.active {
+      background: linear-gradient(135deg, var(--gold), var(--terra));
+      color: white;
+      box-shadow: 0 4px 15px var(--glow-terra);
+    }
+
+    /* ─── INFO BANNER ─────────────────────────────── */
+    .info-banner {
+      padding: 12px 40px;
+      background: linear-gradient(90deg, rgba(244,166,34,0.08), rgba(193,68,14,0.06));
+      border-top: 1px solid rgba(244,166,34,0.15);
+      border-bottom: 1px solid rgba(244,166,34,0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .info-banner strong { color: var(--gold2); font-weight: 700; }
+
+    /* ─── FILTERS ─────────────────────────────────── */
+    .filters {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 18px 40px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(244,166,34,0.07);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--terra));
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 4px 20px var(--glow-terra);
+    }
+
+    /* ─── LAYOUT ──────────────────────────────────── */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      height: calc(100vh - 255px);
+      min-height: 500px;
+    }
+
+    /* ─── SIDEBAR ─────────────────────────────────── */
+    .sidebar {
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold) transparent;
+    }
+
+    .sidebar-header {
+      padding: 18px 22px 12px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .count-badge {
+      background: linear-gradient(135deg, var(--gold), var(--terra));
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 100px;
+    }
+
+    /* ─── CARD ────────────────────────────────────── */
+    .card {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.22s;
+      position: relative;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0;
+      background: linear-gradient(180deg, var(--gold), var(--terra));
+      border-radius: 0 2px 2px 0;
+      transition: width 0.2s;
+    }
+
+    .card:hover { background: var(--surface2); }
+    .card:hover::before, .card.active::before { width: 3px; }
+    .card.active { background: var(--surface2); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .card-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+
+    .card-name-kr {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold2);
+      white-space: nowrap;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .tag {
+      background: rgba(244,166,34,0.07);
+      border: 1px solid rgba(244,166,34,0.2);
+      font-size: 0.7rem;
+      padding: 2px 9px;
+      border-radius: 100px;
+      color: var(--muted);
+    }
+
+    .tag.highlight {
+      border-color: rgba(15,163,140,0.4);
+      color: var(--teal);
+      background: rgba(15,163,140,0.08);
+    }
+
+    .card-desc { font-size: 0.81rem; color: var(--muted); line-height: 1.55; }
+
+    /* ─── MAP ─────────────────────────────────────── */
+    #map { width: 100%; height: 100%; z-index: 1; }
+    .leaflet-container { background: #120c04; }
+    .leaflet-tile-pane { filter: brightness(0.82) saturate(1.3) sepia(0.12); }
+
+    /* ─── POPUP ───────────────────────────────────── */
+    .leaflet-popup-content-wrapper {
+      background: linear-gradient(145deg, rgba(26,16,5,0.98), rgba(30,21,8,0.99));
+      color: var(--text);
+      border-radius: 18px;
+      border: 1px solid rgba(244,166,34,0.2);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.8), inset 0 1px 0 rgba(244,166,34,0.1);
+      padding: 0;
+      min-width: 285px;
+    }
+
+    .leaflet-popup-content { margin: 0; }
+    .leaflet-popup-tip-container { display: none; }
+    .leaflet-popup-close-button {
+      color: var(--muted) !important;
+      right: 14px !important;
+      top: 14px !important;
+      font-size: 1.2rem !important;
+    }
+
+    .popup-body { padding: 22px; }
+    .popup-emoji { font-size: 2.2rem; margin-bottom: 10px; }
+
+    .popup-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+      background: linear-gradient(90deg, var(--text) 40%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .popup-kr {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .popup-rating {
+      color: var(--gold2);
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 11px;
+    }
+
+    .popup-desc {
+      font-size: 0.81rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .popup-tip {
+      background: rgba(15,163,140,0.08);
+      border: 1px solid rgba(15,163,140,0.22);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.77rem;
+      color: var(--teal);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .popup-btn {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--terra));
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 20px var(--glow-terra);
+    }
+
+    .popup-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+    /* ─── LEGEND ──────────────────────────────────── */
+    .map-legend {
+      position: absolute;
+      bottom: 30px;
+      right: 16px;
+      background: linear-gradient(145deg, rgba(26,16,5,0.97), rgba(30,21,8,0.98));
+      border: 1px solid rgba(244,166,34,0.2);
+      border-radius: 14px;
+      padding: 14px 18px;
+      z-index: 500;
+      backdrop-filter: blur(12px);
+      font-size: 0.78rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    .legend-title {
+      font-weight: 700;
+      margin-bottom: 9px;
+      color: var(--gold);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ─── ANIMATIONS ──────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244,166,34,0.6); }
+      50%       { box-shadow: 0 0 0 12px rgba(244,166,34,0); }
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 768px) {
+      .main-layout { grid-template-columns: 1fr; grid-template-rows: 400px 1fr; height: auto; }
+      #map { height: 400px; }
+      .sidebar { max-height: 60vh; }
+      header { padding: 40px 20px 30px; }
+      .filters { padding: 14px 16px; }
+      .info-banner { padding: 12px 16px; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="lang-badge">🌍 Foreigner Friendly Guide</div>
+  <h1>Best Restaurants<br><span>Around the University</span></h1>
+  <p class="subtitle">
+    A curated map of top-rated, foreigner-friendly restaurants near Uijeongbu university campus — with English tips, must-try dishes, and walking directions.
+  </p>
+  <div class="lang-toggle">
+    <button class="active" id="btn-en" onclick="setLang('en')">🇬🇧 English</button>
+    <button id="btn-kr" onclick="setLang('kr')">🇰🇷 한국어</button>
+    <button id="btn-es" onclick="setLang('es')">🇪🇸 Español</button>
+    <button id="btn-ru" onclick="setLang('ru')">🇷🇺 Русский</button>
+  </div>
+</header>
+
+<!-- INFO BANNER -->
+<div class="info-banner">
+  <span>📍</span>
+  <span>Centered around <strong>ATLAS</strong> — 경기도 의정부시 시민로 138 · All spots within 15 min walk.</span>
+  <span style="margin-left:auto; white-space:nowrap">🕐 Updated June 2026</span>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button class="filter-btn active" onclick="filterCat('all', this)" id="f-all">🍽️ All</button>
+  <button class="filter-btn" onclick="filterCat('korean', this)" id="f-korean">🇰🇷 Korean</button>
+  <button class="filter-btn" onclick="filterCat('international', this)" id="f-international">🌏 International</button>
+  <button class="filter-btn" onclick="filterCat('budget', this)" id="f-budget">💸 Budget</button>
+  <button class="filter-btn" onclick="filterCat('halal', this)" id="f-halal">🕌 Halal-Friendly</button>
+  <button class="filter-btn" onclick="filterCat('veg', this)" id="f-veg">🥦 Vegetarian</button>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>RESTAURANT LIST</span>
+      <span class="count-badge" id="count">8 places</span>
+    </div>
+    <div id="card-list"></div>
+  </div>
+
+  <!-- MAP -->
+  <div style="position:relative">
+    <div id="map"></div>
+    <div class="map-legend">
+      <div class="legend-title">Categories</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div> Korean</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#06d6a0"></div> International</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div> Café / Snack</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const restaurants = [
+  {
+    id: 0,
+    emoji: "🇺🇿",
+    name: { en: "ATLAS — Uzbek Restaurant", kr: "아틀라스 우즈베키스탄 레스토랑", es: "ATLAS — Restaurante Uzbeko", ru: "ATLAS — Узбекский ресторан" },
+    desc: {
+      en: "An authentic Uzbek restaurant near Uijeongbu Station! All dishes are delicious — the must-try is the lamb pastry 'Somsa' (솜사), also available as takeaway.",
+      kr: "의정부역 근처의 정통 우즈베키스탄 식당! 모든 음식이 맛있으며, 특히 양고기 파이 '솜사'를 꼭 드셔보세요.",
+      es: "¡Auténtico restaurante uzbeko cerca de la estación de Uijeongbu! El plato estrella es el pastel de cordero 'Somsa', disponible para llevar.",
+      ru: "Настоящий узбекский ресторан у станции Ыйджонбу! Вся еда вкусная — обязательно попробуй самсу (솜사) с бараниной, можно взять с собой."
+    },
+    tip: {
+      en: "💡 Try 'Somsa' (솜사) — flaky lamb pastry, a Central Asian classic! Open every day 10:00–22:00.",
+      kr: "💡 솜사(양고기 파이)를 꼭 드셔보세요! 매일 10:00~22:00 영업.",
+      es: "💡 ¡Prueba la 'Somsa' (솜사) — pastel de hojaldre con cordero! Abierto todos los días 10:00–22:00.",
+      ru: "💡 Попробуй самсу (솜사) — слоёный пирожок с бараниной! Открыто каждый день 10:00–22:00."
+    },
+    lat: 37.7377, lng: 127.0503,
+    rating: 5.0,
+    price: "₩₩",
+    walk: "At 시민로 138",
+    cats: ["international", "halal"],
+    color: "#06d6a0",
+    tags: ["★ 5.0", "Uzbek Food", "Halal-Friendly", "Takeaway"],
+    gmapUrl: "https://maps.app.goo.gl/MNj5FygPob9uZPXNA"
+  },
+  {
+    id: 9,
+    emoji: "🫖",
+    name: { en: "Chaihana — Russian & Uzbek Café", kr: "차이하나 카페 (러시아·우즈베키스탄)", es: "Chaihana — Café Ruso y Uzbeko", ru: "Чайхана — Русско-узбекское кафе" },
+    desc: {
+      en: "A cozy teahouse-style café serving authentic Russian and Uzbek cuisine in Incheon. Famous for hearty plov (rice pilaf), lagman noodles, and samsa pastries.",
+      kr: "인천에 위치한 아늑한 러시아·우즈베키스탄 음식점. 플로프(볶음밥), 라그만 국수, 삼사 등 정통 요리를 맛볼 수 있습니다.",
+      es: "Un acogedor café estilo tetería con cocina rusa y uzbeka en Incheon. Famoso por el plov (arroz pilaf), fideos lagman y samsa.",
+      ru: "Уютная чайхана с настоящей русской и узбекской кухней в Инчхоне. Плов, лагман, самса, манты — всё как дома!"
+    },
+    tip: {
+      en: "💡 Located in Incheon (연수구), ~1 hr from Uijeongbu. Worth the trip for authentic Central Asian food! Russian-speaking staff.",
+      kr: "💡 인천 연수구 위치 (의정부에서 약 1시간). 진정한 중앙아시아 음식을 원한다면 방문할 가치가 있습니다!",
+      es: "💡 Ubicado en Incheon (연수구), ~1h desde Uijeongbu. ¡Vale la pena por la auténtica comida de Asia Central! Personal habla ruso.",
+      ru: "💡 В Инчхоне (연수구), ~1 час от Ыйджонбу. Стоит поездки — персонал говорит по-русски! Адрес: 연수동 522-4."
+    },
+    lat: 37.4117, lng: 126.6784,
+    rating: 4.7,
+    price: "₩₩",
+    walk: "Incheon (연수구)",
+    cats: ["international", "halal"],
+    color: "#06d6a0",
+    tags: ["Russian & Uzbek", "Halal-Friendly", "Russian Staff", "Incheon"],
+    gmapUrl: "https://maps.app.goo.gl/GhPNK8q6Axh5ScPV8"
+  },
+  {
+    id: 10,
+    emoji: "⭐",
+    name: { en: "Star Samarkand (스타사마르칸트)", kr: "스타사마르칸트", es: "Star Samarkand (스타사마르칸트)", ru: "Стар Самарканд (스타사마르칸트)" },
+    desc: {
+      en: "Authentic Uzbek restaurant in central Seoul (Euljiro), near Dongdaemun. Serves classic Uzbek dishes: plov, manti, lagman, shashlik and more in a warm atmosphere.",
+      kr: "서울 을지로에 위치한 정통 우즈베키스탄 음식점. 플로프, 만티, 라그만, 샤슬릭 등 우즈베키스탄 대표 음식을 맛볼 수 있습니다.",
+      es: "Restaurante uzbeko auténtico en el centro de Seúl (Euljiro). Sirve plov, manti, lagman y shashlik en un ambiente acogedor.",
+      ru: "Настоящий узбекский ресторан в центре Сеула (Ыльчиро). Плов, манты, лагман, шашлык — всё по-настоящему вкусно!"
+    },
+    tip: {
+      en: "💡 Located in Seoul (중구 을지로), ~40 min from Uijeongbu by subway. One of the best Uzbek spots in Korea!",
+      kr: "💡 서울 중구 을지로 위치 (의정부에서 지하철 약 40분). 한국 최고의 우즈베키스탄 음식점 중 하나!",
+      es: "💡 En Seúl (중구 을지로), ~40 min desde Uijeongbu en metro. ¡Uno de los mejores restaurantes uzbekos de Corea!",
+      ru: "💡 В Сеуле (중구 을지로), ~40 мин от Ыйджонбу на метро. Один из лучших узбекских ресторанов в Корее!"
+    },
+    lat: 37.5668, lng: 127.0039,
+    rating: 4.8,
+    price: "₩₩",
+    walk: "Seoul · Euljiro (을지로)",
+    cats: ["international", "halal"],
+    color: "#06d6a0",
+    tags: ["Uzbek Food", "Halal-Friendly", "Seoul", "Plov & Shashlik"],
+    gmapUrl: "https://maps.app.goo.gl/UneARFKdzZpGBuA4A"
+  },
+  {
+    id: 11,
+    emoji: "🏔️",
+    name: { en: "Supara (수파라)", kr: "수파라", es: "Supara (수파라)", ru: "Супара (수파라)" },
+    desc: {
+      en: "Authentic Central Asian restaurant in Gangneung, Gangwon Province — perfect if you're visiting the famous east coast! Warm, homey atmosphere with Uzbek-style dishes.",
+      kr: "강릉에 위치한 정통 중앙아시아 음식점. 동해안 여행 시 꼭 방문해볼 만한 곳으로, 우즈베키스탄식 요리를 맛볼 수 있습니다.",
+      es: "Auténtico restaurante de Asia Central en Gangneung, provincia de Gangwon — perfecto si visitas la famosa costa este. Ambiente acogedor con platos al estilo uzbeko.",
+      ru: "Настоящий среднеазиатский ресторан в Каннине, провинция Канвон — идеально если едешь к знаменитому восточному побережью! Уютная атмосфера, узбекские блюда."
+    },
+    tip: {
+      en: "💡 Located in Gangneung (강릉), Gangwon Province. Great stop on an east coast trip! ~2 hrs from Seoul by KTX.",
+      kr: "💡 강원특별자치도 강릉 위치. 동해안 여행 중 들르기 좋은 곳! 서울에서 KTX로 약 2시간.",
+      es: "💡 En Gangneung (강릉), Gangwon. ¡Parada perfecta en un viaje a la costa este! ~2h desde Seúl en KTX.",
+      ru: "💡 В Каннине (강릉), провинция Канвон. Отличная остановка во время поездки на восточное побережье! ~2 часа от Сеула на KTX."
+    },
+    lat: 37.7525, lng: 128.8953,
+    rating: 4.6,
+    price: "₩₩",
+    walk: "Gangneung · Gangwon (강릉)",
+    cats: ["international", "halal"],
+    color: "#06d6a0",
+    tags: ["Central Asian", "Halal-Friendly", "Gangneung", "East Coast Trip"],
+    gmapUrl: "https://maps.app.goo.gl/VdBmdzoLDowNK6358"
+  },
+  {
+    id: 12,
+    emoji: "🏡",
+    name: { en: "Dostuk Restaurant (패밀리 레스토랑)", kr: "도스툭 패밀리 레스토랑", es: "Dostuk Restaurant (패밀리 레스토랑)", ru: "Ресторан Достук (패밀리 레스토랑)" },
+    desc: {
+      en: "A warm family restaurant in Wonju, Gangwon Province serving Central Asian cuisine. 'Dostuk' means friendship in Kyrgyz — and the welcoming vibe lives up to the name!",
+      kr: "강원 원주에 위치한 따뜻한 패밀리 레스토랑. '도스툭'은 키르기스어로 '우정'을 의미하며, 중앙아시아 가정식 요리를 제공합니다.",
+      es: "Un cálido restaurante familiar en Wonju, Gangwon, con cocina de Asia Central. 'Dostuk' significa amistad en kirguís — ¡y el ambiente acogedor lo demuestra!",
+      ru: "Уютный семейный ресторан в Вонджу, провинция Канвон. 'Достук' — дружба по-кыргызски. Домашняя среднеазиатская кухня в тёплой атмосфере!"
+    },
+    tip: {
+      en: "💡 Located in Wonju (원주), Gangwon Province — ~1.5 hrs from Seoul. Family-friendly atmosphere, great for groups!",
+      kr: "💡 강원 원주 위치 (서울에서 약 1시간 30분). 가족 단위 방문객에게 적합한 따뜻한 분위기!",
+      es: "💡 En Wonju (원주), Gangwon — ~1.5h desde Seúl. ¡Ambiente familiar, ideal para grupos!",
+      ru: "💡 В Вонджу (원주), Канвон — ~1,5 часа от Сеула. Семейная атмосфера, отлично для компании!"
+    },
+    lat: 37.3476, lng: 127.9473,
+    rating: 4.5,
+    price: "₩₩",
+    walk: "Wonju · Gangwon (원주)",
+    cats: ["international", "halal"],
+    color: "#06d6a0",
+    tags: ["Family Restaurant", "Central Asian", "Halal-Friendly", "Wonju"],
+    gmapUrl: "https://maps.app.goo.gl/TdyUUR1ek5W9uTtQ9"
+  },
+  {
+    id: 1,
+    emoji: "🍲",
+    name: { en: "Original Budae Jjigae Street", kr: "부대찌개 거리 원조", es: "Calle Original del Budae Jjigae", ru: "Улица Оригинального Будэ-Ччигэ" },
+    desc: {
+      en: "Uijeongbu's most iconic dish — Army Base Stew! Born after the Korean War, this hearty soup with sausages, ramen & kimchi is a must-try for every visitor.",
+      kr: "의정부의 상징적인 음식! 한국전쟁 이후 탄생한 부대찌개 원조 거리입니다.",
+      es: "El plato más icónico de Uijeongbu. Este estofado con salchicha, ramen y kimchi es obligatorio.",
+      ru: "Самое культовое блюдо Ыйджонбу — рагу «Армейская база» с сосисками, раменом и кимчи."
+    },
+    tip: {
+      en: "💡 Point to the menu or say '부대찌개 주세요' (budae jjigae juseyo). Spice level adjustable!",
+      kr: "💡 '부대찌개 주세요'라고 말하면 됩니다.",
+      es: "💡 Señala el menú o di '부대찌개 주세요'. Nivel de picante ajustable.",
+      ru: "💡 Скажи '부대찌개 주세요'. Уровень остроты можно регулировать."
+    },
+    lat: 37.7385, lng: 127.0441,
+    rating: 4.8,
+    price: "₩₩",
+    walk: "5 min from station",
+    cats: ["korean", "budget"],
+    color: "#ff6b35",
+    tags: ["Must Try", "Famous", "Spicy"],
+  },
+  {
+    id: 2,
+    emoji: "🍜",
+    name: { en: "Oh Brothers Hand-pulled Noodles", kr: "오형제 손짜장", es: "Fideos Artesanales Oh Brothers", ru: "Ресторан «Пять братьев»" },
+    desc: {
+      en: "Legendary Korean-Chinese restaurant famous for hand-pulled jjajangmyeon (black bean noodles). The chef stretches the noodles fresh every order — incredible to watch!",
+      kr: "수타 짜장면으로 유명한 전설적인 중식당. 주문마다 직접 뽑는 생면이 일품입니다.",
+      es: "Restaurante chino-coreano famoso por los fideos hechos a mano. El cocinero los estira en cada pedido.",
+      ru: "Легендарный корейско-китайский ресторан с лапшой ручной вытяжки. Повар растягивает лапшу прямо на ваших глазах."
+    },
+    tip: {
+      en: "💡 Order 'jjajangmyeon' (짜장면) for black bean noodles or 'jjamppong' (짬뽕) for spicy seafood soup!",
+      kr: "💡 짜장면이나 짬뽕을 추천합니다.",
+      es: "💡 Pide 'jjajangmyeon' (fideos con pasta negra) o 'jjamppong' (sopa picante de mariscos).",
+      ru: "💡 Заказывай 'jjajangmyeon' или 'jjamppong' — острый суп с морепродуктами."
+    },
+    lat: 37.7395, lng: 127.0430,
+    rating: 4.6,
+    price: "₩",
+    walk: "8 min from station",
+    cats: ["korean", "budget"],
+    color: "#ff6b35",
+    tags: ["Instagrammable", "Cheap", "Noodles"],
+  },
+  {
+    id: 3,
+    emoji: "🕌",
+    name: { en: "Durga Indian & Nepali Restaurant", kr: "두르가 인도·네팔 음식점", es: "Restaurante Indio-Nepalí Durga", ru: "Индийско-непальский ресторан Durga" },
+    desc: {
+      en: "A gem for Muslim travelers and vegetarians! Authentic Indian/Nepali curries, tandoori and naan. Pork-free menu. The owner speaks some English.",
+      kr: "무슬림 여행자와 채식주의자에게 완벽한 곳. 인도·네팔 정통 커리와 탄두리 요리.",
+      es: "Perfecto para viajeros musulmanes y vegetarianos. Currys auténticos, tandoori y naan. Sin cerdo.",
+      ru: "Отличный выбор для мусульман и вегетарианцев. Аутентичные карри, тандури и наан. Без свинины."
+    },
+    tip: {
+      en: "💡 Halal-certified. Vegetarian thali available. Owner speaks basic English — just say 'no pork please'!",
+      kr: "💡 할랄 인증. 채식 탈리 메뉴 있음.",
+      es: "💡 Certificado halal. Thali vegetariano disponible. El dueño habla inglés básico.",
+      ru: "💡 Халяль-сертификат. Вегетарианское тхали. Хозяин говорит по-английски."
+    },
+    lat: 37.7368, lng: 127.0452,
+    rating: 4.5,
+    price: "₩₩",
+    walk: "10 min from station",
+    cats: ["international", "halal", "veg"],
+    color: "#06d6a0",
+    tags: ["Halal", "Veg Friendly", "English Menu"],
+  },
+  {
+    id: 4,
+    emoji: "🦑",
+    name: { en: "Squid President (Jjukkumi Daetongryeong)", kr: "쭈꾸미대통령", es: "Presidente del Calamar", ru: "«Президент Кальмара»" },
+    desc: {
+      en: "Spicy stir-fried small octopus on a sizzling iron plate with rice. An authentic Korean adventure for your taste buds — popular with students and locals!",
+      kr: "불판 위에 볶아 먹는 매콤한 쭈꾸미 볶음. 대학생과 현지인에게 인기 만점!",
+      es: "Pulpito salteado picante en plancha caliente con arroz. Aventura culinaria coreana auténtica.",
+      ru: "Острые жареные осьминожки на горячей сковороде с рисом. Популярно среди студентов."
+    },
+    tip: {
+      en: "💡 Ask for 'mild' (안 맵게, an mabge) if you can't handle spice. Mix with rice on the plate!",
+      kr: "💡 안 맵게 해달라고 요청하세요.",
+      es: "💡 Pide 'sin picante' (안 맵게). Mezcla con el arroz en la plancha.",
+      ru: "💡 Попроси «не острое» (안 맵게). Смешивай с рисом прямо на сковороде."
+    },
+    lat: 37.7390, lng: 127.0447,
+    rating: 4.4,
+    price: "₩₩",
+    walk: "7 min from station",
+    cats: ["korean"],
+    color: "#ff6b35",
+    tags: ["Spicy", "Local Favorite", "Fun"],
+  },
+  {
+    id: 5,
+    emoji: "🍜",
+    name: { en: "Sunshine Village Soondubu", kr: "햇빛촌 순대국", es: "Aldea Soleada Soondubu", ru: "«Солнечная деревня» — Сундэ-гук" },
+    desc: {
+      en: "Traditional Korean blood sausage soup (sundaeguk) at a great price. A staple breakfast or lunch for university students — authentic local experience!",
+      kr: "가성비 좋은 전통 순대국밥 맛집. 대학생들의 든든한 한 끼!",
+      es: "Sopa tradicional coreana de morcilla a buen precio. Desayuno o almuerzo favorito de universitarios.",
+      ru: "Традиционный суп кровяной колбасой по отличной цене. Местный студенческий фаворит."
+    },
+    tip: {
+      en: "💡 This is a local gem with no English menu — just point at pictures. Refills are FREE (kimchi, rice)!",
+      kr: "💡 반찬과 밥은 무한리필! 로컬 분위기 가득한 곳.",
+      es: "💡 Sin menú en inglés, señala las fotos. Los refills de kimchi y arroz son GRATIS.",
+      ru: "💡 Меню без английского — показывай пальцем. Кимчи и рис — бесплатные дополнения."
+    },
+    lat: 37.7372, lng: 127.0435,
+    rating: 4.3,
+    price: "₩",
+    walk: "6 min from station",
+    cats: ["korean", "budget"],
+    color: "#ff6b35",
+    tags: ["Budget", "Local Gem", "Filling"],
+  },
+  {
+    id: 6,
+    emoji: "🍕",
+    name: { en: "Campus Pizza & Chicken (배달 포함)", kr: "캠퍼스 피자치킨", es: "Pizza y Pollo del Campus", ru: "Кампусная пицца и курица" },
+    desc: {
+      en: "Korean fried chicken (chimaek) culture at its best! Order combo with beer (maekju). Perfect for a group dinner. Delivery available to dorms.",
+      kr: "치맥 문화 체험! 맥주와 함께 즐기는 최고의 조합. 기숙사 배달 가능.",
+      es: "¡Cultura chimaek (pollo + cerveza) coreana! Perfecto para cenas en grupo. Delivery al dorm.",
+      ru: "Корейская культура чимэк — жареная курица с пивом. Доставка в общежитие."
+    },
+    tip: {
+      en: "💡 Try 'yangnyeom' (sweet & spicy) or 'crispy' (후라이드). Say '반반' (bahn bahn) for half & half!",
+      kr: "💡 양념치킨과 후라이드 반반 추천!",
+      es: "💡 Prueba 'yangnyeom' (dulce-picante) o crujiente. Di '반반' para mitad y mitad.",
+      ru: "💡 Попробуй «янньом» (кисло-сладкая) или хрустящую. Скажи «반반» — половина на половину."
+    },
+    lat: 37.7380, lng: 127.0418,
+    rating: 4.5,
+    price: "₩₩",
+    walk: "3 min from campus",
+    cats: ["korean", "budget"],
+    color: "#ffd166",
+    tags: ["Delivery", "Group Friendly", "Beer"],
+  },
+  {
+    id: 7,
+    emoji: "🍱",
+    name: { en: "Uijeongbu Market Food Stalls", kr: "의정부 시장 분식거리", es: "Puestos del Mercado de Uijeongbu", ru: "Уличная еда на рынке Ыйджонбу" },
+    desc: {
+      en: "Street food heaven! Tteokbokki (spicy rice cakes), hotteok, gimbap, and more. Cheap, quick, and absolutely delicious — the true Korean street food experience.",
+      kr: "떡볶이, 호떡, 김밥 등 다양한 분식을 저렴하게 즐길 수 있는 거리.",
+      es: "Paraíso de comida callejera. Tteokbokki, hotteok, gimbap y más. Barato, rápido y delicioso.",
+      ru: "Рай уличной еды! Ттеокпокки, хоттеок, кимпаб. Дёшево, быстро и невероятно вкусно."
+    },
+    tip: {
+      en: "💡 Cash only at most stalls. 1,000–3,000 won per item. No need to speak Korean — just point!",
+      kr: "💡 대부분 현금 결제. 1,000~3,000원. 손가락으로 가리키면 OK!",
+      es: "💡 Solo efectivo en la mayoría. 1,000-3,000 won por ítem. Solo señala.",
+      ru: "💡 В основном наличные. 1000–3000 вон за блюдо. Можно не говорить — просто показывай."
+    },
+    lat: 37.7362, lng: 127.0460,
+    rating: 4.7,
+    price: "₩",
+    walk: "12 min from campus",
+    cats: ["korean", "budget", "veg"],
+    color: "#ffd166",
+    tags: ["Street Food", "Cash Only", "Must Try"],
+  },
+  {
+    id: 8,
+    emoji: "☕",
+    name: { en: "K-Café Row (Study & Coffee)", kr: "카페 거리", es: "Cafés de Estudio", ru: "Кафе-улица для учёбы" },
+    desc: {
+      en: "A strip of cozy Korean study cafés near campus. Great Wi-Fi, iced Americanos under ₩3,000, and a quiet atmosphere. Perfect for breaks between classes!",
+      kr: "캠퍼스 근처 공부하기 좋은 카페 거리. 빠른 와이파이, 저렴한 아메리카노.",
+      es: "Hilera de acogedores cafés de estudio cerca del campus. Wi-Fi, americanos bajo ₩3,000 y ambiente tranquilo.",
+      ru: "Уютные корейские кофейни рядом с кампусом. Быстрый Wi-Fi, айс-американо дешевле 3000 вон."
+    },
+    tip: {
+      en: "💡 Order 'Iced Americano' (아이스 아메리카노) — the most popular drink in Korea. No Korean needed!",
+      kr: "💡 한국인이 가장 사랑하는 음료 '아이스 아메리카노'를 주문해보세요!",
+      es: "💡 Pide 'Americano con hielo' (아이스 아메리카노) — la bebida más popular de Corea.",
+      ru: "💡 Заказывай «айс-американо» (아이스 아메리카노) — самый популярный напиток в Корее."
+    },
+    lat: 37.7400, lng: 127.0410,
+    rating: 4.4,
+    price: "₩",
+    walk: "2 min from campus",
+    cats: ["budget", "veg", "international"],
+    color: "#ffd166",
+    tags: ["Wi-Fi", "Study Spot", "Cheap"],
+  }
+];
+
+// University marker
+// 경기도 의정부시 시민로 138
+const uniLat = 37.7377, uniLng = 127.0423;
+
+// ─── STATE ────────────────────────────────────────────────────────────────
+let currentLang = 'en';
+let currentCat = 'all';
+let markers = {};
+let map;
+
+// ─── MAP INIT ──────────────────────────────────────────────────────────────
+function initMap() {
+  map = L.map('map', { zoomControl: false }).setView([uniLat, uniLng], 16);
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© CartoDB',
+    maxZoom: 19
+  }).addTo(map);
+
+  L.control.zoom({ position: 'topleft' }).addTo(map);
+
+  // University marker
+  const uniIcon = L.divIcon({
+    className: '',
+    html: `<div style="
+      background: #6c63ff;
+      border: 3px solid white;
+      border-radius: 50%;
+      width: 38px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 15px rgba(108,99,255,0.6);
+      animation: pulse 2s infinite;
+    ">🎓</div>`,
+    iconSize: [38, 38],
+    iconAnchor: [19, 19]
+  });
+
+  L.marker([uniLat, uniLng], { icon: uniIcon })
+    .addTo(map)
+    .bindPopup(`<div class="popup-body"><div class="popup-emoji">📍</div><div class="popup-title">ATLAS</div><div class="popup-kr">경기도 의정부시 시민로 138</div><div class="popup-desc">Your starting point for all restaurant adventures in Uijeongbu!</div><a class="popup-btn" href="https://maps.app.goo.gl/MNj5FygPob9uZPXNA" target="_blank" style="margin-top:10px;display:block">📍 Open in Google Maps</a></div>`);
+
+  // Restaurant markers
+  restaurants.forEach(r => {
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        background: ${r.color};
+        border: 3px solid white;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        width: 38px; height: 38px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        cursor: pointer;
+        transition: transform 0.2s;
+      "><span style="transform:rotate(45deg)">${r.emoji}</span></div>`,
+      iconSize: [38, 38],
+      iconAnchor: [19, 38]
+    });
+
+    const popup = L.popup({ maxWidth: 300, className: 'custom-popup' }).setContent(buildPopup(r));
+    const marker = L.marker([r.lat, r.lng], { icon }).addTo(map).bindPopup(popup);
+    marker.on('click', () => highlightCard(r.id));
+    markers[r.id] = marker;
+  });
+}
+
+function buildPopup(r) {
+  const googleUrl = r.gmapUrl || `https://www.google.com/maps/search/${encodeURIComponent(r.name.kr)}/@${r.lat},${r.lng},17z`;
+  return `<div class="popup-body">
+    <div class="popup-emoji">${r.emoji}</div>
+    <div class="popup-title">${r.name[currentLang]}</div>
+    <div class="popup-kr">${r.name.kr}</div>
+    <div class="popup-rating">★ ${r.rating} &nbsp;|&nbsp; ${r.price} &nbsp;|&nbsp; 🚶 ${r.walk}</div>
+    <div class="popup-desc">${r.desc[currentLang]}</div>
+    <div class="popup-tip">${r.tip[currentLang]}</div>
+    <a class="popup-btn" href="${googleUrl}" target="_blank">📍 Open in Google Maps</a>
+  </div>`;
+}
+
+// ─── CARDS ─────────────────────────────────────────────────────────────────
+function renderCards() {
+  const list = document.getElementById('card-list');
+  list.innerHTML = '';
+  const filtered = restaurants.filter(r => currentCat === 'all' || r.cats.includes(currentCat));
+  document.getElementById('count').textContent = `${filtered.length} places`;
+
+  filtered.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.id = `card-${r.id}`;
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = `
+      <div class="card-top">
+        <div>
+          <div class="card-name">${r.emoji} ${r.name[currentLang]}</div>
+          <div class="card-name-kr">${r.name.kr}</div>
+        </div>
+        <div class="card-rating">★ ${r.rating}</div>
+      </div>
+      <div class="card-tags">
+        ${r.tags.map(t => `<span class="tag ${t === 'Halal' || t === 'Veg Friendly' || t === 'English Menu' ? 'highlight' : ''}">${t}</span>`).join('')}
+        <span class="tag">${r.price}</span>
+        <span class="tag">🚶 ${r.walk}</span>
+      </div>
+      <div class="card-desc">${r.desc[currentLang]}</div>
+    `;
+    div.onclick = () => focusRestaurant(r);
+    list.appendChild(div);
+  });
+
+  // Hide markers not in filter
+  restaurants.forEach(r => {
+    if (markers[r.id]) {
+      if (currentCat === 'all' || r.cats.includes(currentCat)) {
+        if (!map.hasLayer(markers[r.id])) markers[r.id].addTo(map);
+      } else {
+        map.removeLayer(markers[r.id]);
+      }
+    }
+  });
+}
+
+function focusRestaurant(r) {
+  map.flyTo([r.lat, r.lng], 17, { animate: true, duration: 0.8 });
+  markers[r.id].openPopup();
+  markers[r.id].getPopup().setContent(buildPopup(r));
+  highlightCard(r.id);
+}
+
+function highlightCard(id) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+  const el = document.getElementById(`card-${id}`);
+  if (el) { el.classList.add('active'); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+}
+
+// ─── FILTERS ───────────────────────────────────────────────────────────────
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+// ─── LANGUAGE ──────────────────────────────────────────────────────────────
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+  document.getElementById(`btn-${lang}`).classList.add('active');
+  renderCards();
+  // Update open popup if any
+  map.closePopup();
+}
+
+// ─── BOOT ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  renderCards();
+});
+</script>
+</body>
+</html>

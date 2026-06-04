@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Monochrome F1 Racing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 3D Canvas will be injected here by Three.js -->
+    </div>
+    
+    <div id="ui-layer">
+        <div class="hud">
+            <div class="speedometer">
+                <div class="speed-value" id="speed">0</div>
+                <div class="speed-label">KM/H</div>
+            </div>
+            <div class="position">
+                POS <span id="pos">1</span>/4
+            </div>
+        </div>
+
+        <div class="controls-overlay">
+            <div class="steering-wheel-container">
+                <div id="steering-wheel">
+                    <div class="wheel-center"></div>
+                    <div class="wheel-spoke left"></div>
+                    <div class="wheel-spoke right"></div>
+                    <div class="wheel-display">
+                        <div class="rpm-leds">
+                            <span class="led"></span><span class="led"></span><span class="led"></span>
+                            <span class="led red"></span><span class="led red"></span><span class="led red"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pedals-container">
+                <div id="pedal-brake" class="pedal brake">BRAKE</div>
+                <div id="pedal-gas" class="pedal gas">GAS</div>
+            </div>
+        </div>
+        <div id="start-screen" class="overlay-screen active">
+            <h1>MONOCHROME<br><span class="accent">RACING</span></h1>
+            <p>First Person F1 Experience</p>
+            <p class="instructions">Hold Gas to accelerate. Steer with arrows, A/D, or drag the wheel.</p>
+            <button id="start-btn">START RACE</button>
+        </div>
+    </div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    overflow: hidden;
+    background-color: #050505;
+    font-family: 'Inter', sans-serif;
+    color: white;
+}
+
+#game-container, canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10;
+    pointer-events: none;
+}
+
+/* HUD */
+.hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.speedometer, .position {
+    background: rgba(10, 10, 10, 0.8);
+    border: 2px solid #222;
+    padding: 15px 25px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    backdrop-filter: blur(5px);
+}
+
+.speed-value {
+    font-size: 3rem;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.speed-label {
+    font-size: 0.8rem;
+    color: #888;
+    letter-spacing: 2px;
+}
+
+.position {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.position span {
+    font-size: 2rem;
+    color: #e50000;
+}
+
+/* Controls */
+.controls-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    height: 50vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.steering-wheel-container {
+    position: absolute;
+    bottom: -15vh;
+    width: 50vw;
+    max-width: 600px;
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+}
+
+#steering-wheel {
+    width: 90%;
+    height: 90%;
+    border: 30px solid #222;
+    border-radius: 50%;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 30px rgba(0,0,0,0.6);
+    background: radial-gradient(circle, transparent 50%, rgba(10,10,10,0.4) 100%);
+    transition: transform 0.1s ease-out;
+    cursor: grab;
+}
+
+#steering-wheel:active {
+    cursor: grabbing;
+}
+
+.wheel-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40%;
+    height: 30%;
+    background: #111;
+    border: 3px solid #333;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+}
+
+.wheel-spoke {
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    height: 15%;
+    background: #111;
+    border-top: 3px solid #333;
+    border-bottom: 3px solid #333;
+    transform: translateY(-50%);
+}
+
+.wheel-spoke.left {
+    left: -5%;
+}
+
+.wheel-spoke.right {
+    right: -5%;
+}
+
+.wheel-display {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50%;
+    height: 25px;
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.rpm-leds {
+    display: flex;
+    gap: 4px;
+}
+
+.led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.2;
+}
+
+.led.red {
+    background: #e50000;
+}
+.led.active {
+    opacity: 1;
+    box-shadow: 0 0 8px currentColor;
+}
+
+.pedals-container {
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+    display: flex;
+    gap: 20px;
+    pointer-events: auto;
+}
+
+.pedal {
+    width: 80px;
+    height: 140px;
+    background: linear-gradient(to bottom, #333, #111);
+    border: 3px solid #444;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255,255,255,0.5);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 20px 20px rgba(0,0,0,0.6);
+    transform-origin: bottom center;
+    transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
+}
+
+.pedal:active {
+    transform: scaleY(0.9) translateY(10px);
+    box-shadow: 0 5px 10px rgba(0,0,0,0.8);
+}
+
+.pedal.brake {
+    width: 100px;
+    border-color: #222;
+}
+
+.pedal.brake:active {
+    border-color: #fff;
+    color: #fff;
+}
+
+.pedal.gas {
+    border-color: #555;
+    background: linear-gradient(to bottom, #444, #1a1a1a);
+}
+
+.pedal.gas:active {
+    border-color: #e50000;
+    color: #e50000;
+    box-shadow: 0 5px 20px rgba(229,0,0,0.3);
+}
+
+/* Screens */
+.overlay-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(5, 5, 5, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s;
+    backdrop-filter: blur(10px);
+}
+
+.overlay-screen.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+h1 {
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+}
+
+.accent {
+    color: #e50000;
+}
+
+.instructions {
+    margin: 30px 0;
+    color: #888;
+    max-width: 400px;
+    text-align: center;
+}
+
+button {
+    background: white;
+    color: black;
+    border: none;
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #e50000;
+    color: white;
+}
